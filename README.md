@@ -1,11 +1,11 @@
-# LineageOS 22.2 for the Moto G5S (montana)
+# LineageOS 23.2 for the Moto G5S (montana)
 
-Device tree for building LineageOS 22.2 (Android 15) for the Motorola Moto G5S.
+Device tree for building LineageOS 23.2 (Android 16) for the Motorola Moto G5S.
 
 > [!WARNING]
-> **This ROM has not been tested on a phone.** The tree compiles into a full
-> LineageOS 22.2 build (first completed on 2026-12-30), but that build has not
-> been booted yet. Only use it if you know how to recover your device.
+> **This branch has not been built into a full ROM or tested on a phone yet.**
+> Only parts of it were checked, see [Status](#status). Only use it if you know
+> how to recover your device.
 
 ## About this tree
 
@@ -16,26 +16,41 @@ Device tree for building LineageOS 22.2 (Android 15) for the Motorola Moto G5S.
 | Kernel | 4.9.337 with eBPF backports (LineageOS 18.1 used 3.18) |
 | Partitions | Retrofitted dynamic partitions: `system` and `oem` are combined into `super` |
 | HALs | Treble, using `hardware/qcom-caf/msm8953` |
-| Proprietary blobs | `montana` and `deen_sprout`, with common blobs from the `sanders` 22.2 tree |
+| SELinux | Enforcing |
+| Proprietary blobs | Stock RETBR firmware (OPPS28.65-37-7-11) and `deen_sprout`, with common blobs from the `sanders` tree |
 
 This repository is a fork of
 [JarlPenguin/android_device_motorola_montana](https://github.com/JarlPenguin/android_device_motorola_montana).
-The `lineage-22.2` branch starts from the official LineageOS `lineage-18.1`
-branch (commit `a81d123`). It also includes the files it needs from
+The `lineage-23.2` branch continues the `lineage-22.2` one, which starts from the
+official LineageOS `lineage-18.1` branch (commit `a81d123`). It also includes the files it needs from
 `android_device_motorola_msm8937-common`, so no separate common tree is required.
 
 **AI disclosure:** Anthropic's Claude Opus 5.6 was used to build this new
-LineageOS 22.2 tree.
+LineageOS 23.2 tree.
+
+## Status
+
+| Check | Result |
+|---|---|
+| Main and recovery kernels | Compile (12.9 MiB and 6.2 MiB) |
+| `boot.img` layout | Same bytes as the LineageOS 22.2 tool, same device tree table layout as the stock `boot.img` |
+| SELinux policy | Compiles against Android 16 with all `neverallow` rules, `user` and `userdebug` |
+| Proprietary blobs | Downloaded, verified and extracted |
+| Full ROM build | **Not done yet** |
+| Boot and hardware | **Not tested** |
+
+LineageOS 23 removed the separate `dt.img` and recovery kernel support that this
+phone needs, so `bootimg/` in this tree builds both images.
 
 ## Building
 
-You need a working LineageOS 22.2 build environment with the source already
+You need a working LineageOS 23.2 build environment with the source already
 synced. Run every command from the root of the LineageOS source.
 
 1. Clone this tree:
 
    ```bash
-   git clone -b lineage-22.2 https://github.com/zanfss0/android_device_motorola_montana_lineage22 device/motorola/montana
+   git clone -b lineage-23.2 https://github.com/zanfss0/android_device_motorola_montana_lineage22 device/motorola/montana
    ```
 
 2. Install the local manifest and sync again. This downloads the kernel and
@@ -50,7 +65,7 @@ synced. Run every command from the root of the LineageOS source.
 3. Apply the montana patch to the kernel:
 
    ```bash
-   git -C kernel/motorola/msm8953 am "$PWD/device/motorola/montana/patches/kernel/0001-ARM64-montana-bring-up-for-Android-15.patch"
+   git -C kernel/motorola/msm8953 am "$PWD/device/motorola/montana/patches/kernel/0001-ARM64-montana-bring-up-for-Android-16.patch"
    ```
 
 4. Download the proprietary blobs and generate `vendor/motorola/montana`:
@@ -67,13 +82,33 @@ synced. Run every command from the root of the LineageOS source.
    brunch montana
    ```
 
-For the first boot, SELinux should be permissive so that denials can be
-collected. Before step 5, add this line to `BoardConfig.mk`, after the other
-`BOARD_KERNEL_CMDLINE` lines:
+SELinux stays **enforcing**, also on the first boot. If something does not work,
+collect the denials and add the missing rules to `sepolicy/vendor`:
 
-```make
-BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
+```bash
+adb shell dmesg | grep 'avc: *denied'
 ```
+
+### Stock blobs
+
+`tools/fetch-blobs.sh` downloads 59 original blobs of the last RETBR firmware from
+a public dump and verifies them against `tools/stock-blobs.sha1`. They cover the
+audio calibration, camera tuning and sensor drivers, fingerprint service,
+touchscreen firmware and the Brazilian Wi-Fi calibration. To use your own
+extracted firmware instead:
+
+```bash
+STOCK_DUMP=/path/to/dump ./device/motorola/montana/tools/fetch-blobs.sh
+```
+
+The other blobs cannot come from the stock ROM. Its radio, GPU, DRM and camera
+core blobs were made for Android 8.1 and the 3.18 kernel, so newer versions from
+other Motorola and MSM8937/MSM8953 devices are used.
+
+If your phone is not a Brazilian model, use the Wi-Fi calibration of your region:
+replace `WCNSS_qcom_wlan_nv_Brazil.bin` with `WCNSS_qcom_wlan_nv.bin` in
+`proprietary-files.txt` and `tools/stock-blobs.sha1`, with the checksum
+`911832fe95a3aa030149e554d88477f0322a7ee2`.
 
 ## Before installing
 
@@ -109,14 +144,18 @@ To go back to LineageOS 18.1, restore the stock firmware first.
 ## Known limitations
 
 - **No `/data` encryption.** LineageOS 18.1 used full-disk encryption (FDE),
-  which Android 15 no longer supports. File-based encryption (FBE) first needs
+  which Android 16 no longer supports. File-based encryption (FBE) first needs
   the MSM8937 inline crypto engine (ICE) to be validated on this kernel.
 - **The recovery image may be too large.** The partition is only 16.1 MiB, while
-  `sanders` has 20.1 MiB. If the build reports that the image is too big, try one
-  of these:
-  - set `BOARD_KERNEL_LZ4C_DT := true` in `BoardConfig.mk`;
-  - remove `fastbootd` from `device.mk`;
-  - disable unneeded options in the kernel's `montana_recovery_defconfig`.
+  `sanders` has 20.1 MiB. The recovery kernel takes 6.2 MiB of it. If the build
+  reports that the image is too big, remove `fastbootd` from `device.mk` or disable
+  unneeded options in the kernel's `montana_recovery_defconfig`.
+- **The boot image is close to its limit too.** The kernel and `dt.img` leave about
+  2 MiB of the 16 MiB partition for the ramdisk.
+- **Home button gestures:** the option to disable the hardware key is gone,
+  because LineageOS 23.2 removed the interface behind it.
+- **Old kernel:** Android 16 officially requires a newer kernel than 4.9. The tree
+  reports a newer version to the BPF loader and relies on the eBPF backports.
 - **RIL:** the tree always uses `qcrild`, like the official MSM8937 trees.
 
 ## Credits
@@ -126,11 +165,11 @@ To go back to LineageOS 18.1, restore the stock firmware first.
 - **JarlPenguin:** the original tree this repository is forked from
 - **mthlma:** `montana` vendor blobs
 - **wiktorek140:** port of the 4.9 kernel to `montana`
-- **Sanders-Revived:** eBPF kernel and the `sanders` 22.2 tree
+- **Sanders-Revived:** eBPF kernel and the `sanders` tree
 
 ## License
 
-Original contributions made for this `lineage-22.2` port are licensed under the
+Original contributions made for this `lineage-23.2` port are licensed under the
 [GNU General Public License, version 3](LICENSE). You may use, study, modify and
 share them. If you distribute a modified version, you must provide its source
 code under the same license.

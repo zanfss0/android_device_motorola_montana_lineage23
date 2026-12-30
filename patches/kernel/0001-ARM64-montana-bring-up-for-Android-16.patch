@@ -1,7 +1,7 @@
 From 816f5a1c8c28d5804955e119f97ff72e0d33086a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 26 Dec 2026 15:21:00 -0300
-Subject: [PATCH] ARM64: montana bring-up for Android 15
+Subject: [PATCH] ARM64: montana bring-up for Android 16
 
 Add montana (Moto G5s, MSM8937) defconfigs on top of the sanders ones: Synaptics
 touch, PMI8937/PMI8950 charging, HSUSB OTG, ISPIF v2 and the MSM8937 clock,
