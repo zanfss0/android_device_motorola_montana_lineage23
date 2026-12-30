@@ -19,9 +19,10 @@ Device tree for building LineageOS 23.2 (Android 16) for the Motorola Moto G5S.
 | SELinux | Enforcing |
 | Proprietary blobs | Stock RETBR firmware (OPPS28.65-37-7-11) and `deen_sprout`, with common blobs from the `sanders` tree |
 
-This repository is a fork of
+This repository is based on
 [JarlPenguin/android_device_motorola_montana](https://github.com/JarlPenguin/android_device_motorola_montana).
-The `lineage-23.2` branch continues the `lineage-22.2` one, which starts from the
+The `lineage-23.2` branch continues the
+[LineageOS 22.2 tree](https://github.com/zanfss0/android_device_motorola_montana_lineage22), which starts from the
 official LineageOS `lineage-18.1` branch (commit `a81d123`). It also includes the files it needs from
 `android_device_motorola_msm8937-common`, so no separate common tree is required.
 
@@ -69,7 +70,7 @@ synced. Run every command from the root of the LineageOS source.
 1. Clone this tree:
 
    ```bash
-   git clone -b lineage-23.2 https://github.com/zanfss0/android_device_motorola_montana_lineage22 device/motorola/montana
+   git clone -b lineage-23.2 https://github.com/zanfss0/android_device_motorola_montana_lineage23 device/motorola/montana
    ```
 
 2. Install the local manifest and sync again. This downloads the kernel and
@@ -184,7 +185,7 @@ To go back to LineageOS 18.1, restore the stock firmware first.
 
 - **LineageOS:** Bruno Martins and the other authors of the `montana`,
   `msm8937-common` and `mithorium` trees
-- **JarlPenguin:** the original tree this repository is forked from
+- **JarlPenguin:** the original tree this repository is based on
 - **mthlma:** `montana` vendor blobs
 - **wiktorek140:** port of the 4.9 kernel to `montana`
 - **Sanders-Revived:** eBPF kernel and the `sanders` tree
