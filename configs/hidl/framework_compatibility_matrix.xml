@@ -1,5 +1,5 @@
 <compatibility-matrix version="1.0" type="framework">
-    <!-- FPC extension, used by the touch HAL for the home button gestures -->
+    <!-- FPC extension of the stock fingerprint service -->
     <hal format="hidl" optional="true">
         <name>com.fingerprints.extension</name>
         <version>1.0</version>
