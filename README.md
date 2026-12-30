@@ -33,7 +33,7 @@ LineageOS 23.2 tree.
 
 | Check | Result |
 |---|---|
-| Main and recovery kernels | Compile (12.4 MiB and 5.9 MiB) |
+| Main and recovery kernels | Compile (12.4 MiB and 5.4 MiB) |
 | `boot.img` layout | Same bytes as the LineageOS 22.2 tool, same device tree table layout as the stock `boot.img` |
 | SELinux policy | Compiles against Android 16 with all `neverallow` rules, `user` and `userdebug` |
 | Proprietary blobs | Downloaded, verified and extracted |
@@ -157,6 +157,9 @@ replace `WCNSS_qcom_wlan_nv_Brazil.bin` with `WCNSS_qcom_wlan_nv.bin` in
    must be corrected first.
 4. **Install the recovery from this build first.** Older TWRP and OrangeFox
    recoveries cannot mount dynamic partitions.
+   Recovery images built with a kernel patch from before 30 December 2026 do not
+   start. Apply the current patch again and rebuild, or replace the kernel inside
+   the image with `tools/fix-recovery.py`.
 5. **Format `/data`** before the first boot.
 
 To go back to LineageOS 18.1, restore the stock firmware first.
@@ -170,7 +173,7 @@ To go back to LineageOS 18.1, restore the stock firmware first.
   on a phone first.
 - **The recovery image may be too large.** The partition is only 16.1 MiB, while
   `sanders` has 20.1 MiB. The kernel and
-  `dt.img` leave about 9 MiB of it for the ramdisk. If the build
+  `dt.img` leave about 9.6 MiB of it for the ramdisk. If the build
   reports that the image is too big, remove `fastbootd` from `device.mk` or disable
   unneeded options in the kernel's `montana_recovery_defconfig`.
 - **The boot image is close to its limit too.** The kernel and `dt.img` leave about
