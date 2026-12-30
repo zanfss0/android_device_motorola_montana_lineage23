@@ -69,19 +69,22 @@ BOARD_KERNEL_CMDLINE := androidboot.hardware=qcom msm_rtb.filter=0x237 ehci-hcd.
 BOARD_KERNEL_CMDLINE += loop.max_part=7 androidboot.bootdevice=7824900.sdhci androidboot.boot_devices=soc/7824900.sdhci lpm_levels.sleep_disabled=1
 BOARD_KERNEL_IMAGE_NAME := Image.gz
 BOARD_KERNEL_PAGESIZE := 2048
-BOARD_KERNEL_SEPARATED_DT := true
 BOARD_KERNEL_TAGS_OFFSET := 0x00000100
 BOARD_RAMDISK_OFFSET := 0x01000000
 BOARD_MKBOOTIMG_ARGS := --ramdisk_offset $(BOARD_RAMDISK_OFFSET) --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
 BOARD_RAMDISK_USE_XZ := true
 
-# The bootloader wants a v3 dt.img with Motorola's board-rev field
+# The bootloader wants a v3 dt.img with Motorola's board-rev field. LineageOS 23
+# cannot put one in the images anymore, so bootimg.mk builds them. It also builds
+# the smaller recovery kernel.
+BOARD_CUSTOM_BOOTIMG := true
+BOARD_CUSTOM_BOOTIMG_MK := $(DEVICE_PATH)/bootimg/bootimg.mk
 BOARD_DTBTOOL_ARGS := --force-v3 --motorola 1
 TARGET_CUSTOM_DTBTOOL := dtbTool_custom
 
 TARGET_KERNEL_ADDITIONAL_FLAGS := LLVM=1 LLVM_IAS=1
 TARGET_KERNEL_CONFIG := montana_defconfig
-TARGET_KERNEL_RECOVERY_CONFIG := montana_recovery_defconfig
+MONTANA_RECOVERY_KERNEL_CONFIG := montana_recovery_defconfig
 TARGET_KERNEL_SOURCE := kernel/motorola/msm8953
 TARGET_KERNEL_VERSION := 4.9
 
