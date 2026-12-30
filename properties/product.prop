@@ -4,6 +4,9 @@ audio.deep_buffer.media=true
 audio.offload.min.duration.secs=30
 audio.offload.video=true
 
+# BPF: the 4.9 kernel carries the eBPF backports, but Android 16 refuses to boot below 5.4
+ro.bpf.kver_override=5.15.211
+
 # Bluetooth
 bluetooth.device.class_of_device=90,2,12
 bluetooth.device.default_name=Moto G (5S)
