@@ -42,6 +42,24 @@ LineageOS 23.2 tree.
 LineageOS 23 removed the separate `dt.img` and recovery kernel support that this
 phone needs, so `bootimg/` in this tree builds both images.
 
+## Supported models
+
+One build covers every model. All of them share the `montana` codename, and the
+tree adapts to the model reported by the bootloader.
+
+| Model | NFC |
+|---|---|
+| XT1792 | Off |
+| XT1793 | On |
+| XT1794 | On |
+| XT1795 | Off |
+| XT1797 | On |
+| XT1799-2 | On, with its own configuration |
+
+Single or dual SIM is also detected from the bootloader. No model has been tested
+on a phone yet. If your XT1795 has NFC, please open an issue: the public
+specifications for this model disagree.
+
 ## Building
 
 You need a working LineageOS 23.2 build environment with the source already
