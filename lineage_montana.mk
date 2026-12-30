@@ -20,6 +20,6 @@ PRODUCT_MODEL := Moto G (5S)
 PRODUCT_NAME := lineage_montana
 
 PRODUCT_BUILD_PROP_OVERRIDES += \
-    BuildDesc="montana_retail-user 8.1.0 OPPS28.65-37-7-12 073f74 release-keys" \
-    BuildFingerprint=motorola/montana_retail/montana:8.1.0/OPPS28.65-37-7-12/073f74:user/release-keys \
+    BuildDesc="montana_retail-user 8.1.0 OPPS28.65-37-7-11 7f8a6 release-keys" \
+    BuildFingerprint=motorola/montana_retail/montana:8.1.0/OPPS28.65-37-7-11/7f8a6:user/release-keys \
     DeviceProduct=montana_retail
