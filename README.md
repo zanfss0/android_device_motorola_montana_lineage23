@@ -32,7 +32,7 @@ LineageOS 23.2 tree.
 
 | Check | Result |
 |---|---|
-| Main and recovery kernels | Compile (12.9 MiB and 6.2 MiB) |
+| Main and recovery kernels | Compile (12.4 MiB and 5.9 MiB) |
 | `boot.img` layout | Same bytes as the LineageOS 22.2 tool, same device tree table layout as the stock `boot.img` |
 | SELinux policy | Compiles against Android 16 with all `neverallow` rules, `user` and `userdebug` |
 | Proprietary blobs | Downloaded, verified and extracted |
@@ -56,7 +56,8 @@ tree adapts to the model reported by the bootloader.
 | XT1797 | On |
 | XT1799-2 | On, with its own configuration |
 
-Single or dual SIM is also detected from the bootloader. No model has been tested
+Single or dual SIM is also detected from the bootloader, including the number of
+SIM slots shown by Android. No model has been tested
 on a phone yet. If your XT1795 has NFC, please open an issue: the public
 specifications for this model disagree.
 
@@ -162,14 +163,17 @@ To go back to LineageOS 18.1, restore the stock firmware first.
 ## Known limitations
 
 - **No `/data` encryption.** LineageOS 18.1 used full-disk encryption (FDE),
-  which Android 16 no longer supports. File-based encryption (FBE) first needs
-  the MSM8937 inline crypto engine (ICE) to be validated on this kernel.
+  which Android 16 no longer supports. File-based encryption (FBE) stays
+  off: this kernel only has the old v1 key handling, the `sanders` tree does not use
+  it either, and a mistake there can make `/data` unreadable. It has to be tested
+  on a phone first.
 - **The recovery image may be too large.** The partition is only 16.1 MiB, while
-  `sanders` has 20.1 MiB. The recovery kernel takes 6.2 MiB of it. If the build
+  `sanders` has 20.1 MiB. The kernel and
+  `dt.img` leave about 9 MiB of it for the ramdisk. If the build
   reports that the image is too big, remove `fastbootd` from `device.mk` or disable
   unneeded options in the kernel's `montana_recovery_defconfig`.
 - **The boot image is close to its limit too.** The kernel and `dt.img` leave about
-  2 MiB of the 16 MiB partition for the ramdisk.
+  2.5 MiB of the 16 MiB partition for the ramdisk.
 - **Home button gestures:** the option to disable the hardware key is gone,
   because LineageOS 23.2 removed the interface behind it.
 - **Old kernel:** Android 16 officially requires a newer kernel than 4.9. The tree
